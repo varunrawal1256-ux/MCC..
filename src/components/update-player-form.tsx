@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -12,9 +13,10 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import type { Player } from '@/lib/types';
+import { cn } from '@/lib/utils';
+import { CheckCircle } from 'lucide-react';
 
 const formSchema = z.object({
   matchesPlayed: z.coerce.number().int().min(0),
@@ -30,6 +32,10 @@ interface UpdatePlayerFormProps {
 
 export function UpdatePlayerForm({ player }: UpdatePlayerFormProps) {
   const { toast } = useToast();
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
+  const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
+
   const form = useForm<UpdatePlayerFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -39,17 +45,48 @@ export function UpdatePlayerForm({ player }: UpdatePlayerFormProps) {
     },
   });
 
+  const { watch, handleSubmit } = form;
+
   const onSubmit = (values: UpdatePlayerFormValues) => {
-    console.log('Updated player data:', { ...player, ...values });
-    toast({
-      title: 'Player Updated',
-      description: `Player stats have been updated. (Note: Data is not persisted in this demo).`,
-    });
+    setIsSaving(true);
+    // Simulate an API call
+    setTimeout(() => {
+      console.log('Auto-saved player data:', { ...player, ...values });
+      setIsSaving(false);
+      setIsSaved(true);
+      toast({
+        title: 'Player Updated',
+        description: `Player stats have been auto-saved. (Note: Data is not persisted in this demo).`,
+      });
+      setTimeout(() => setIsSaved(false), 2000); // Reset saved state after 2s
+    }, 1000);
   };
+
+  const debouncedSubmit = useCallback(handleSubmit(onSubmit), [handleSubmit]);
+
+  const watchedValues = watch();
+
+  useEffect(() => {
+    if (form.formState.isDirty) {
+      if (debounceTimeout.current) {
+        clearTimeout(debounceTimeout.current);
+      }
+      setIsSaving(true); // Show saving indicator as soon as user types
+      debounceTimeout.current = setTimeout(() => {
+        debouncedSubmit();
+      }, 1500); // 1.5-second debounce delay
+    }
+
+    return () => {
+      if (debounceTimeout.current) {
+        clearTimeout(debounceTimeout.current);
+      }
+    };
+  }, [watchedValues, debouncedSubmit, form.formState.isDirty]);
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <FormField
             control={form.control}
@@ -91,8 +128,44 @@ export function UpdatePlayerForm({ player }: UpdatePlayerFormProps) {
             )}
           />
         </div>
-        <div className="flex justify-end">
-          <Button type="submit">Update Stats</Button>
+        <div className="flex justify-end items-center h-10">
+           <div
+            className={cn(
+              "flex items-center gap-2 text-muted-foreground transition-opacity",
+              isSaving || isSaved ? "opacity-100" : "opacity-0"
+            )}
+          >
+            {isSaved ? (
+              <>
+                <CheckCircle className="h-4 w-4 text-green-500" />
+                <span>Saved</span>
+              </>
+            ) : (
+              <>
+                <svg
+                  className="animate-spin h-4 w-4"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+                <span>Saving...</span>
+              </>
+            )}
+          </div>
         </div>
       </form>
     </Form>
