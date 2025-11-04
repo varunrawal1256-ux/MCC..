@@ -6,6 +6,7 @@ const getAvatarUrl = (id: string) => PlaceHolderImages.find(p => p.id === id)?.i
 export const playersData: Player[] = [
   {
     id: '1',
+    name: 'Virat Kohli',
     avatar: getAvatarUrl('player1'),
     team: 'India',
     matchesPlayed: 250,
@@ -21,6 +22,7 @@ export const playersData: Player[] = [
   },
   {
     id: '2',
+    name: 'Pat Cummins',
     avatar: getAvatarUrl('player2'),
     team: 'Australia',
     matchesPlayed: 120,
@@ -36,6 +38,7 @@ export const playersData: Player[] = [
   },
   {
     id: '3',
+    name: 'Ben Stokes',
     avatar: getAvatarUrl('player3'),
     team: 'England',
     matchesPlayed: 180,
@@ -51,6 +54,7 @@ export const playersData: Player[] = [
   },
   {
     id: '4',
+    name: 'Rashid Khan',
     avatar: getAvatarUrl('player4'),
     team: 'Afghanistan',
     matchesPlayed: 150,
@@ -66,6 +70,7 @@ export const playersData: Player[] = [
   },
     {
     id: '5',
+    name: 'Kane Williamson',
     avatar: getAvatarUrl('player5'),
     team: 'New Zealand',
     matchesPlayed: 200,
@@ -81,6 +86,7 @@ export const playersData: Player[] = [
   },
     {
     id: '6',
+    name: 'Jasprit Bumrah',
     avatar: getAvatarUrl('player6'),
     team: 'India',
     matchesPlayed: 130,

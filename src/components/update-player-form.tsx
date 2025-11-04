@@ -43,7 +43,7 @@ export function UpdatePlayerForm({ player }: UpdatePlayerFormProps) {
     console.log('Updated player data:', { ...player, ...values });
     toast({
       title: 'Player Updated',
-      description: `Player ${player.id}'s stats have been updated. (Note: Data is not persisted in this demo).`,
+      description: `${player.name}'s stats have been updated. (Note: Data is not persisted in this demo).`,
     });
   };
 
