@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { PlusCircle, Shield, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,16 +16,36 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { AddPlayerDialog } from '@/components/add-player-dialog';
-import { playersData } from '@/lib/data';
 import type { Player } from '@/lib/types';
 import { calculatePerformanceScore } from '@/lib/utils';
 import { DeletePlayerDialog } from '@/components/delete-player-dialog';
 
+const PLAYERS_STORAGE_KEY = 'cricket-players';
+
 export default function Home() {
-  const [players, setPlayers] = useState<Player[]>(playersData);
+  const [players, setPlayers] = useState<Player[]>([]);
   const [isAddPlayerOpen, setAddPlayerOpen] = useState(false);
   const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [playerToDelete, setPlayerToDelete] = useState<Player | null>(null);
+
+  useEffect(() => {
+    try {
+      const storedPlayers = localStorage.getItem(PLAYERS_STORAGE_KEY);
+      if (storedPlayers) {
+        setPlayers(JSON.parse(storedPlayers));
+      }
+    } catch (error) {
+      console.error("Failed to load players from localStorage", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PLAYERS_STORAGE_KEY, JSON.stringify(players));
+    } catch (error) {
+      console.error("Failed to save players to localStorage", error);
+    }
+  }, [players]);
 
   const rankedPlayers = useMemo(() => {
     return [...players]
@@ -36,7 +56,7 @@ export default function Home() {
   const handleAddPlayer = (newPlayer: Omit<Player, 'id' | 'avatar' | 'performanceHistory'>) => {
     const playerWithId: Player = {
       ...newPlayer,
-      id: newPlayer.name.toLowerCase().replace(/\s/g, '-') || (players.length + 1).toString(),
+      id: newPlayer.name.toLowerCase().replace(/\s/g, '-') + '-' + Date.now(),
       avatar: `https://picsum.photos/seed/player${players.length + 1}/200/200`,
       performanceHistory: [],
     };

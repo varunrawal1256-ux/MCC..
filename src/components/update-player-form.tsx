@@ -18,6 +18,8 @@ import type { Player } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { CheckCircle } from 'lucide-react';
 
+const PLAYERS_STORAGE_KEY = 'cricket-players';
+
 const formSchema = z.object({
   matchesPlayed: z.coerce.number().int().min(0),
   runs: z.coerce.number().int().min(0),
@@ -28,9 +30,10 @@ type UpdatePlayerFormValues = z.infer<typeof formSchema>;
 
 interface UpdatePlayerFormProps {
   player: Player;
+  onPlayerUpdate: (player: Player) => void;
 }
 
-export function UpdatePlayerForm({ player }: UpdatePlayerFormProps) {
+export function UpdatePlayerForm({ player, onPlayerUpdate }: UpdatePlayerFormProps) {
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
@@ -44,46 +47,73 @@ export function UpdatePlayerForm({ player }: UpdatePlayerFormProps) {
       wickets: player.wickets,
     },
   });
+  
+  // Watch for form value changes
+  const watchedValues = form.watch();
 
-  const { watch, handleSubmit } = form;
-
-  const onSubmit = (values: UpdatePlayerFormValues) => {
+  const handleAutoSave = useCallback((values: UpdatePlayerFormValues) => {
     setIsSaving(true);
-    // Simulate an API call
+    
+    // Simulate API call delay
     setTimeout(() => {
-      console.log('Auto-saved player data:', { ...player, ...values });
-      setIsSaving(false);
-      setIsSaved(true);
-      toast({
-        title: 'Player Updated',
-        description: `Player stats have been auto-saved. (Note: Data is not persisted in this demo).`,
-      });
-      setTimeout(() => setIsSaved(false), 2000); // Reset saved state after 2s
-    }, 1000);
-  };
+      try {
+        const storedPlayers = localStorage.getItem(PLAYERS_STORAGE_KEY);
+        const players: Player[] = storedPlayers ? JSON.parse(storedPlayers) : [];
+        
+        const updatedPlayer = { ...player, ...values };
 
-  const debouncedSubmit = useCallback(handleSubmit(onSubmit), [handleSubmit]);
+        const newPlayers = players.map(p => 
+          p.id === player.id ? updatedPlayer : p
+        );
 
-  const watchedValues = watch();
+        localStorage.setItem(PLAYERS_STORAGE_KEY, JSON.stringify(newPlayers));
+        onPlayerUpdate(updatedPlayer);
+
+        setIsSaving(false);
+        setIsSaved(true);
+        toast({
+          title: 'Player Updated',
+          description: `Player stats have been auto-saved.`,
+        });
+        setTimeout(() => setIsSaved(false), 2000);
+
+      } catch (error) {
+        console.error("Failed to auto-save player data", error);
+        setIsSaving(false);
+        toast({
+          variant: "destructive",
+          title: "Save Failed",
+          description: "Could not save player data.",
+        });
+      }
+    }, 1000); // 1-second delay for simulation
+  }, [player, onPlayerUpdate, toast]);
 
   useEffect(() => {
-    if (form.formState.isDirty) {
-      if (debounceTimeout.current) {
-        clearTimeout(debounceTimeout.current);
+    // This effect triggers the debounced auto-save
+    const subscription = form.watch((values) => {
+       if (form.formState.isDirty) {
+        if (debounceTimeout.current) {
+          clearTimeout(debounceTimeout.current);
+        }
+        setIsSaving(true);
+        setIsSaved(false);
+        debounceTimeout.current = setTimeout(() => {
+          // Type assertion as 'values' can have undefined properties during initial render
+          handleAutoSave(values as UpdatePlayerFormValues);
+          form.reset(values, { keepValues: true, keepDirty: false });
+        }, 1500); // 1.5-second debounce delay
       }
-      setIsSaving(true); // Show saving indicator as soon as user types
-      debounceTimeout.current = setTimeout(() => {
-        debouncedSubmit();
-      }, 1500); // 1.5-second debounce delay
-    }
+    });
 
     return () => {
+      subscription.unsubscribe();
       if (debounceTimeout.current) {
         clearTimeout(debounceTimeout.current);
       }
     };
-  }, [watchedValues, debouncedSubmit, form.formState.isDirty]);
-
+  }, [form, handleAutoSave]);
+  
   return (
     <Form {...form}>
       <form className="space-y-6">
@@ -142,27 +172,31 @@ export function UpdatePlayerForm({ player }: UpdatePlayerFormProps) {
               </>
             ) : (
               <>
-                <svg
-                  className="animate-spin h-4 w-4"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  ></circle>
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  ></path>
-                </svg>
-                <span>Saving...</span>
+                {isSaving && (
+                  <>
+                    <svg
+                      className="animate-spin h-4 w-4"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      ></path>
+                    </svg>
+                    <span>Saving...</span>
+                  </>
+                )}
               </>
             )}
           </div>

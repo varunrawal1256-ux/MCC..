@@ -3,7 +3,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { playersData } from '@/lib/data';
 import { calculatePerformanceScore } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -15,35 +14,49 @@ import { UpdatePlayerForm } from '@/components/update-player-form';
 import { useState, useEffect } from 'react';
 import { Player } from '@/lib/types';
 
+const PLAYERS_STORAGE_KEY = 'cricket-players';
+
 export default function PlayerProfilePage({ params }: { params: { id: string } }) {
   const [player, setPlayer] = useState<Player | undefined>(undefined);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // This is a workaround to simulate fetching data on the client
-    // as we can't easily access the state from the parent `Home` component.
-    const foundPlayer = playersData.find(p => p.id === params.id);
-    if (foundPlayer) {
-      setPlayer(foundPlayer);
-    } else {
-        if(typeof window !== 'undefined') {
-            const playersFromStorage = localStorage.getItem('players');
-            if(playersFromStorage) {
-                const p = JSON.parse(playersFromStorage).find((p: Player) => p.id === params.id)
-                setPlayer(p)
-            } else {
-                notFound();
-            }
+    try {
+      const storedPlayers = localStorage.getItem(PLAYERS_STORAGE_KEY);
+      if (storedPlayers) {
+        const players: Player[] = JSON.parse(storedPlayers);
+        const foundPlayer = players.find(p => p.id === params.id);
+        if (foundPlayer) {
+          setPlayer(foundPlayer);
+        } else {
+          notFound();
         }
+      } else {
+        notFound();
+      }
+    } catch (error) {
+      console.error("Failed to load player from localStorage", error);
+      notFound();
+    } finally {
+      setLoading(false);
     }
   }, [params.id]);
 
 
-  if (!player) {
+  if (loading) {
     return (
         <div className="flex justify-center items-center h-screen">
           <div>Loading...</div>
         </div>
     )
+  }
+
+  if (!player) {
+    return notFound();
+  }
+  
+  const handlePlayerUpdate = (updatedPlayer: Player) => {
+    setPlayer(updatedPlayer);
   }
 
   const score = calculatePerformanceScore(player);
@@ -129,7 +142,7 @@ export default function PlayerProfilePage({ params }: { params: { id: string } }
                 <CardTitle>Update Player Stats</CardTitle>
               </CardHeader>
               <CardContent>
-                <UpdatePlayerForm player={player} />
+                <UpdatePlayerForm player={player} onPlayerUpdate={handlePlayerUpdate}/>
               </CardContent>
             </Card>
           </div>
