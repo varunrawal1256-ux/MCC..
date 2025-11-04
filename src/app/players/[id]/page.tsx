@@ -53,7 +53,6 @@ export default function PlayerProfilePage({ params }: { params: { id: string } }
                   data-ai-hint="cricket player"
                 />
                 <h1 className="text-3xl font-bold">{`Player ${player.id}`}</h1>
-                <p className="text-muted-foreground">{player.team}</p>
                 <div className="mt-4">
                   <span className="text-sm text-muted-foreground">Performance Score</span>
                   <Badge variant={score > 250 ? 'default' : 'destructive'} className="ml-2 text-lg">

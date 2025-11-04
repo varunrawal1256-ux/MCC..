@@ -8,7 +8,6 @@ export interface PerformanceHistory {
 export interface Player {
   id: string;
   avatar: string;
-  team: string;
   matchesPlayed: number;
   runs: number;
   wickets: number;

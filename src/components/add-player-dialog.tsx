@@ -24,7 +24,6 @@ import { Button } from '@/components/ui/button';
 import type { Player } from '@/lib/types';
 
 const formSchema = z.object({
-  team: z.string().min(2, { message: 'Team name must be at least 2 characters.' }),
   matchesPlayed: z.coerce.number().int().min(0, { message: 'Matches played must be a positive number.' }),
   runs: z.coerce.number().int().min(0, { message: 'Runs must be a positive number.' }),
   wickets: z.coerce.number().int().min(0, { message: 'Wickets must be a positive number.' }),
@@ -42,7 +41,6 @@ export function AddPlayerDialog({ isOpen, onOpenChange, onAddPlayer }: AddPlayer
   const form = useForm<AddPlayerFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      team: '',
       matchesPlayed: 0,
       runs: 0,
       wickets: 0,
@@ -66,19 +64,6 @@ export function AddPlayerDialog({ isOpen, onOpenChange, onAddPlayer }: AddPlayer
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
-            <FormField
-              control={form.control}
-              name="team"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Team</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., India" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
             <div className="grid grid-cols-3 gap-4">
               <FormField
                 control={form.control}

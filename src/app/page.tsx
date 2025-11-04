@@ -83,7 +83,7 @@ export default function Home() {
                           <AvatarFallback>{player.id}</AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="font-medium text-sm text-muted-foreground">{player.team}</p>
+                          <p className="font-medium">Player {player.id}</p>
                         </div>
                       </Link>
                     </TableCell>

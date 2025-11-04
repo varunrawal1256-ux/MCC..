@@ -7,7 +7,6 @@ export const playersData: Player[] = [
   {
     id: '1',
     avatar: getAvatarUrl('player1'),
-    team: 'India',
     matchesPlayed: 250,
     runs: 12580,
     wickets: 4,
@@ -22,7 +21,6 @@ export const playersData: Player[] = [
   {
     id: '2',
     avatar: getAvatarUrl('player2'),
-    team: 'Australia',
     matchesPlayed: 120,
     runs: 2500,
     wickets: 220,
@@ -37,7 +35,6 @@ export const playersData: Player[] = [
   {
     id: '3',
     avatar: getAvatarUrl('player3'),
-    team: 'England',
     matchesPlayed: 180,
     runs: 7500,
     wickets: 190,
@@ -52,7 +49,6 @@ export const playersData: Player[] = [
   {
     id: '4',
     avatar: getAvatarUrl('player4'),
-    team: 'Afghanistan',
     matchesPlayed: 150,
     runs: 1500,
     wickets: 280,
@@ -67,7 +63,6 @@ export const playersData: Player[] = [
     {
     id: '5',
     avatar: getAvatarUrl('player5'),
-    team: 'New Zealand',
     matchesPlayed: 200,
     runs: 9500,
     wickets: 30,
@@ -82,7 +77,6 @@ export const playersData: Player[] = [
     {
     id: '6',
     avatar: getAvatarUrl('player6'),
-    team: 'India',
     matchesPlayed: 130,
     runs: 500,
     wickets: 250,
