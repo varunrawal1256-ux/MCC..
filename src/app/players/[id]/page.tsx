@@ -1,3 +1,5 @@
+
+"use client"
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -10,18 +12,38 @@ import { CricketBallIcon, CricketBatIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { PerformanceHistoryChart } from '@/components/performance-history-chart';
 import { UpdatePlayerForm } from '@/components/update-player-form';
-
-export function generateStaticParams() {
-  return playersData.map((player) => ({
-    id: player.id,
-  }))
-}
+import { useState, useEffect } from 'react';
+import { Player } from '@/lib/types';
 
 export default function PlayerProfilePage({ params }: { params: { id: string } }) {
-  const player = playersData.find(p => p.id === params.id);
+  const [player, setPlayer] = useState<Player | undefined>(undefined);
+
+  useEffect(() => {
+    // This is a workaround to simulate fetching data on the client
+    // as we can't easily access the state from the parent `Home` component.
+    const foundPlayer = playersData.find(p => p.id === params.id);
+    if (foundPlayer) {
+      setPlayer(foundPlayer);
+    } else {
+        if(typeof window !== 'undefined') {
+            const playersFromStorage = localStorage.getItem('players');
+            if(playersFromStorage) {
+                const p = JSON.parse(playersFromStorage).find((p: Player) => p.id === params.id)
+                setPlayer(p)
+            } else {
+                notFound();
+            }
+        }
+    }
+  }, [params.id]);
+
 
   if (!player) {
-    notFound();
+    return (
+        <div className="flex justify-center items-center h-screen">
+          <div>Loading...</div>
+        </div>
+    )
   }
 
   const score = calculatePerformanceScore(player);
@@ -46,13 +68,13 @@ export default function PlayerProfilePage({ params }: { params: { id: string } }
               <CardContent className="pt-6 flex flex-col items-center text-center">
                 <Image
                   src={player.avatar}
-                  alt={player.id}
+                  alt={player.name}
                   width={128}
                   height={128}
                   className="rounded-full border-4 border-primary mb-4"
                   data-ai-hint="cricket player"
                 />
-                <h1 className="text-3xl font-bold">{player.id}</h1>
+                <h1 className="text-3xl font-bold">{player.name}</h1>
                 <div className="mt-4">
                   <span className="text-sm text-muted-foreground">Performance Score</span>
                   <Badge variant={score > 250 ? 'default' : 'destructive'} className="ml-2 text-lg">

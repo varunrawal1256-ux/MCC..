@@ -36,7 +36,7 @@ export default function Home() {
   const handleAddPlayer = (newPlayer: Omit<Player, 'id' | 'avatar' | 'performanceHistory'>) => {
     const playerWithId: Player = {
       ...newPlayer,
-      id: (players.length + 1).toString(),
+      id: newPlayer.name.toLowerCase().replace(/\s/g, '-') || (players.length + 1).toString(),
       avatar: `https://picsum.photos/seed/player${players.length + 1}/200/200`,
       performanceHistory: [],
     };
@@ -91,33 +91,41 @@ export default function Home() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rankedPlayers.map((player, index) => (
-                  <TableRow key={player.id}>
-                    <TableCell className="font-medium">{index + 1}</TableCell>
-                    <TableCell>
-                      <Link href={`/players/${player.id}`} className="flex items-center gap-3 hover:underline">
-                        <Avatar>
-                          <AvatarImage src={player.avatar} alt={player.id} data-ai-hint="cricket player" />
-                          <AvatarFallback>{player.id}</AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <p className="font-medium">{player.id}</p>
-                        </div>
-                      </Link>
-                    </TableCell>
-                    <TableCell className="text-right">{player.runs}</TableCell>
-                    <TableCell className="text-right">{player.wickets}</TableCell>
-                    <TableCell className="text-right">{player.matchesPlayed}</TableCell>
-                    <TableCell className="text-right">
-                      <Badge variant={player.score > 250 ? "default" : "destructive"}>{player.score}</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="ghost" size="icon" onClick={() => openDeleteDialog(player)}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                {rankedPlayers.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="h-24 text-center">
+                      No players found. Add a player to get started.
                     </TableCell>
                   </TableRow>
-                ))}
+                ) : (
+                  rankedPlayers.map((player, index) => (
+                    <TableRow key={player.id}>
+                      <TableCell className="font-medium">{index + 1}</TableCell>
+                      <TableCell>
+                        <Link href={`/players/${player.id}`} className="flex items-center gap-3 hover:underline">
+                          <Avatar>
+                            <AvatarImage src={player.avatar} alt={player.name} data-ai-hint="cricket player" />
+                            <AvatarFallback>{player.name.charAt(0)}</AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <p className="font-medium">{player.name}</p>
+                          </div>
+                        </Link>
+                      </TableCell>
+                      <TableCell className="text-right">{player.runs}</TableCell>
+                      <TableCell className="text-right">{player.wickets}</TableCell>
+                      <TableCell className="text-right">{player.matchesPlayed}</TableCell>
+                      <TableCell className="text-right">
+                        <Badge variant={player.score > 250 ? "default" : "destructive"}>{player.score}</Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="icon" onClick={() => openDeleteDialog(player)}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </CardContent>
@@ -135,7 +143,7 @@ export default function Home() {
           isOpen={isDeleteDialogOpen}
           onOpenChange={setDeleteDialogOpen}
           onConfirm={handleDeletePlayer}
-          playerName={playerToDelete.id}
+          playerName={playerToDelete.name}
         />
       )}
     </div>

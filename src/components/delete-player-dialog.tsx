@@ -33,7 +33,7 @@ export function DeletePlayerDialog({
           <AlertDialogDescription>
             This action cannot be undone. This will permanently delete player{" "}
             <span className="font-semibold">{playerName}</span> and remove their
-            data from our servers.
+            data.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
