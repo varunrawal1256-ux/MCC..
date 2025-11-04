@@ -46,13 +46,13 @@ export default function PlayerProfilePage({ params }: { params: { id: string } }
               <CardContent className="pt-6 flex flex-col items-center text-center">
                 <Image
                   src={player.avatar}
-                  alt={player.name}
+                  alt={`Player ${player.id}`}
                   width={128}
                   height={128}
                   className="rounded-full border-4 border-primary mb-4"
                   data-ai-hint="cricket player"
                 />
-                <h1 className="text-3xl font-bold">{player.name}</h1>
+                <h1 className="text-3xl font-bold">{`Player ${player.id}`}</h1>
                 <p className="text-muted-foreground">{player.team}</p>
                 <div className="mt-4">
                   <span className="text-sm text-muted-foreground">Performance Score</span>

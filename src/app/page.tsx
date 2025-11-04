@@ -79,12 +79,11 @@ export default function Home() {
                     <TableCell>
                       <Link href={`/players/${player.id}`} className="flex items-center gap-3 hover:underline">
                         <Avatar>
-                          <AvatarImage src={player.avatar} alt={player.name} data-ai-hint="cricket player" />
-                          <AvatarFallback>{player.name.charAt(0)}</AvatarFallback>
+                          <AvatarImage src={player.avatar} alt={`Player ${player.id}`} data-ai-hint="cricket player" />
+                          <AvatarFallback>{player.id}</AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="font-medium">{player.name}</p>
-                          <p className="text-sm text-muted-foreground">{player.team}</p>
+                          <p className="font-medium text-sm text-muted-foreground">{player.team}</p>
                         </div>
                       </Link>
                     </TableCell>
