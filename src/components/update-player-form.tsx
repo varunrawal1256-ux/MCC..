@@ -21,6 +21,7 @@ import { CheckCircle } from 'lucide-react';
 const PLAYERS_STORAGE_KEY = 'cricket-players';
 
 const formSchema = z.object({
+  name: z.string().min(1, { message: "Player name is required." }),
   matchesPlayed: z.coerce.number().int().min(0),
   runs: z.coerce.number().int().min(0),
   wickets: z.coerce.number().int().min(0),
@@ -42,6 +43,7 @@ export function UpdatePlayerForm({ player, onPlayerUpdate }: UpdatePlayerFormPro
   const form = useForm<UpdatePlayerFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      name: player.name,
       matchesPlayed: player.matchesPlayed,
       runs: player.runs,
       wickets: player.wickets,
@@ -117,6 +119,19 @@ export function UpdatePlayerForm({ player, onPlayerUpdate }: UpdatePlayerFormPro
   return (
     <Form {...form}>
       <form className="space-y-6">
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Player Name</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g. Virat Kohli" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <FormField
             control={form.control}
