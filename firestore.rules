@@ -1,0 +1,63 @@
+/**
+ * @file Firestore Security Rules for Cricket Ranker App
+ * @core_philosophy This ruleset provides baseline security for a cricket statistics application,
+ * enforcing owner-like access to data entities.
+ *
+ * @data_structure
+ * - `/players/{playerId}`: Stores player information.
+ * - `/matches/{matchId}`: Stores match details.
+ * - `/player_match_stats/{playerMatchStatsId}`: Stores player statistics for matches.
+ *
+ * @key_security_decisions
+ * - No specific user authentication or roles are defined, so implicit access is based on entity
+ *   relationships.
+ * - Data types are not strictly enforced in this prototype.
+ * - Public listing is enabled for all collections to simplify data access. In a production
+ *   environment, this should be reviewed and potentially restricted.
+ *
+ * @denormalization_for_authorization Not applicable as there is no explicit user authentication.
+ *
+ * @structural_segregation The data is structurally segregated by entity type (players, matches,
+ *   and stats), which simplifies rule management and querying.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Rules for the 'players' collection. Allows anyone to read data, but restricts creation, updates and deletions.
+     * @path /players/{playerId}
+     * @allow (get, list): Allows any user to read player data.
+     * @deny (create, update, delete): Does not allow to create, update and delete player data.
+     * @principle Data in the 'players' collection is publicly accessible for reading, and write operations are disallowed.
+     */
+    match /players/{playerId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Rules for the 'matches' collection. Allows anyone to read data, but restricts creation, updates and deletions.
+     * @path /matches/{matchId}
+     * @allow (get, list): Allows any user to read match data.
+     * @deny (create, update, delete): Does not allow to create, update and delete match data.
+     * @principle Data in the 'matches' collection is publicly accessible for reading, and write operations are disallowed.
+     */
+    match /matches/{matchId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Rules for the 'player_match_stats' collection. Allows anyone to read data, but restricts creation, updates and deletions.
+     * @path /player_match_stats/{playerMatchStatsId}
+     * @allow (get, list): Allows any user to read player_match_stats data.
+     * @deny (create, update, delete): Does not allow to create, update and delete player_match_stats data.
+     * @principle Data in the 'player_match_stats' collection is publicly accessible for reading, and write operations are disallowed.
+     */
+    match /player_match_stats/{playerMatchStatsId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+  }
+}

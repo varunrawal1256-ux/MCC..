@@ -1,0 +1,191 @@
+{
+  "entities": {
+    "Player": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Player",
+      "type": "object",
+      "description": "Represents a cricket player with their personal information and career statistics.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Player entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The player's full name."
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "description": "The player's date of birth.",
+          "format": "date-time"
+        },
+        "country": {
+          "type": "string",
+          "description": "The country the player represents."
+        },
+        "battingStyle": {
+          "type": "string",
+          "description": "The player's batting style (e.g., Right-hand bat, Left-hand bat)."
+        },
+        "bowlingStyle": {
+          "type": "string",
+          "description": "The player's bowling style (e.g., Right-arm fast, Left-arm spin)."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "dateOfBirth",
+        "country",
+        "battingStyle",
+        "bowlingStyle"
+      ]
+    },
+    "Match": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Match",
+      "type": "object",
+      "description": "Represents a single cricket match with details about the teams, date, and location.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Match entity."
+        },
+        "team1": {
+          "type": "string",
+          "description": "Name of the first team."
+        },
+        "team2": {
+          "type": "string",
+          "description": "Name of the second team."
+        },
+        "matchDate": {
+          "type": "string",
+          "description": "The date and time the match was played.",
+          "format": "date-time"
+        },
+        "location": {
+          "type": "string",
+          "description": "The location where the match was played."
+        },
+        "winner": {
+          "type": "string",
+          "description": "The team ID of the winning team.  References Player entity (Relationship: Match 1:1 Winner)"
+        }
+      },
+      "required": [
+        "id",
+        "team1",
+        "team2",
+        "matchDate",
+        "location"
+      ]
+    },
+    "PlayerMatchStats": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PlayerMatchStats",
+      "type": "object",
+      "description": "Represents a player's statistics for a specific match.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PlayerMatchStats entity."
+        },
+        "playerId": {
+          "type": "string",
+          "description": "Reference to Player. (Relationship: Player 1:N PlayerMatchStats)"
+        },
+        "matchId": {
+          "type": "string",
+          "description": "Reference to Match. (Relationship: Match 1:N PlayerMatchStats)"
+        },
+        "runsScored": {
+          "type": "number",
+          "description": "The number of runs scored by the player in the match."
+        },
+        "wicketsTaken": {
+          "type": "number",
+          "description": "The number of wickets taken by the player in the match."
+        },
+        "catchesTaken": {
+          "type": "number",
+          "description": "The number of catches taken by the player in the match."
+        },
+        "ballsFaced": {
+          "type": "number",
+          "description": "The number of balls faced by the player in the match."
+        },
+        "oversBowled": {
+          "type": "number",
+          "description": "The number of overs bowled by the player in the match."
+        }
+      },
+      "required": [
+        "id",
+        "playerId",
+        "matchId",
+        "runsScored",
+        "wicketsTaken"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/players/{playerId}",
+        "definition": {
+          "entityName": "Player",
+          "schema": {
+            "$ref": "#/backend/entities/Player"
+          },
+          "description": "Stores cricket player information.",
+          "params": [
+            {
+              "name": "playerId",
+              "description": "Unique identifier for a player."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/matches/{matchId}",
+        "definition": {
+          "entityName": "Match",
+          "schema": {
+            "$ref": "#/backend/entities/Match"
+          },
+          "description": "Stores cricket match details.",
+          "params": [
+            {
+              "name": "matchId",
+              "description": "Unique identifier for a match."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/player_match_stats/{playerMatchStatsId}",
+        "definition": {
+          "entityName": "PlayerMatchStats",
+          "schema": {
+            "$ref": "#/backend/entities/PlayerMatchStats"
+          },
+          "description": "Stores player statistics for specific matches.",
+          "params": [
+            {
+              "name": "playerMatchStatsId",
+              "description": "Unique identifier for player match statistics."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the Cricket Ranker application, focusing on player statistics and rankings. It prioritizes security and scalability, adhering to the principles of Authorization Independence and Structural Segregation.  Since there is no user authentication model or collaborative data requirement specified, the access control relies on implicit access based on the relationships between entities. The Player, Match, and PlayerMatchStats entities are stored in separate collections for easy management and querying.  QAPs are supported via the use of structural segregation, ensuring the rules are not used as filters. Authorization Independence is achieved as there are no specific authorization requirements outlined in the prompt."
+  }
+}
