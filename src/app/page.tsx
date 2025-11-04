@@ -83,7 +83,7 @@ export default function Home() {
         <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
           <Link href="/" className="flex items-center gap-2 font-bold text-lg">
             <Shield className="h-6 w-6 text-primary" />
-            Cricket Ranker
+            MCC
           </Link>
           <Button onClick={() => setAddPlayerOpen(true)}>
             <PlusCircle className="mr-2 h-4 w-4" />

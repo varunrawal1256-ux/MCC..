@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: 'Cricket Ranker',
+  title: 'MCC',
   description: 'Track and rank cricket players based on their performance.',
 };
 
