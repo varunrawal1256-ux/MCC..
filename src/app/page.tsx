@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { PlusCircle, Shield } from 'lucide-react';
+import { PlusCircle, Shield, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -19,10 +19,13 @@ import { AddPlayerDialog } from '@/components/add-player-dialog';
 import { playersData } from '@/lib/data';
 import type { Player } from '@/lib/types';
 import { calculatePerformanceScore } from '@/lib/utils';
+import { DeletePlayerDialog } from '@/components/delete-player-dialog';
 
 export default function Home() {
   const [players, setPlayers] = useState<Player[]>(playersData);
   const [isAddPlayerOpen, setAddPlayerOpen] = useState(false);
+  const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [playerToDelete, setPlayerToDelete] = useState<Player | null>(null);
 
   const rankedPlayers = useMemo(() => {
     return [...players]
@@ -39,6 +42,20 @@ export default function Home() {
     };
     setPlayers(prev => [...prev, playerWithId]);
   };
+
+  const openDeleteDialog = (player: Player) => {
+    setPlayerToDelete(player);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeletePlayer = () => {
+    if (playerToDelete) {
+      setPlayers(prev => prev.filter(p => p.id !== playerToDelete.id));
+      setPlayerToDelete(null);
+      setDeleteDialogOpen(false);
+    }
+  };
+
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -70,6 +87,7 @@ export default function Home() {
                   <TableHead className="text-right">Wickets</TableHead>
                   <TableHead className="text-right">Matches</TableHead>
                   <TableHead className="text-right">Score</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -93,6 +111,11 @@ export default function Home() {
                     <TableCell className="text-right">
                       <Badge variant={player.score > 250 ? "default" : "destructive"}>{player.score}</Badge>
                     </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="icon" onClick={() => openDeleteDialog(player)}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -106,6 +129,15 @@ export default function Home() {
         onOpenChange={setAddPlayerOpen}
         onAddPlayer={handleAddPlayer}
       />
+      
+      {playerToDelete && (
+        <DeletePlayerDialog
+          isOpen={isDeleteDialogOpen}
+          onOpenChange={setDeleteDialogOpen}
+          onConfirm={handleDeletePlayer}
+          playerName={playerToDelete.id}
+        />
+      )}
     </div>
   );
 }
